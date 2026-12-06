@@ -14,7 +14,7 @@
     "testEnvironment": "jest-environment-jsdom"
   },
   "dependencies": {
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.0",
     "handlebars": "^4.7.10"
   },
   "devDependencies": {
