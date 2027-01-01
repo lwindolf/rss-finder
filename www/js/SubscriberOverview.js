@@ -8,6 +8,16 @@ import { SubscriberView } from "./SubscriberView.js";
 import * as r from "./helpers/render.js";
 
 export class SubscriberOverview {
+	static catalogs = [
+		{ name: 'Wander', url: 'https://susam.net/wander/', favicon: 'susam.net.png', description: 'Wander through the internet based on personal suggestions' },
+		{ name: 'OOH Directory', url: 'https://ooh.directory/', favicon: 'ooh.directory.png', description: 'Catalog of 2400 blogs' },
+		{ name: 'Atlasflux', url: 'https://atlasflux.saynete.net/', favicon: 'atlasflux.png', description: 'Atlas des flux - Annuaire RSS' },
+		{ name: 'Indieblog', url: 'https://indieblog.page/', favicon: 'indieblog.page.svg', description: 'Discover random indie blogs' },
+		{ name: 'Kagi Smallweb', url: 'https://kagi.com/smallweb/', favicon: 'kagi.com.png', description: 'Random smallweb blog posts' },
+		{ name: 'Bubbles', url: 'https://bubbles.town/', favicon: 'bubbles.town.png', description: 'Discover popular indieweb blog posts' },
+		{ name: 'ComicCaster', url: 'https://comiccaster.xyz', favicon: 'comiccaster.xyz.svg', description: 'Feed generator and catalog for many English comics' }
+	];
+
 	constructor(el) {
 		this.#render(el);
 
@@ -43,19 +53,21 @@ export class SubscriberOverview {
 
 			<h2>Catalogs</h2>
 
-			<p>You do not know what you are searching for and want to explore new good content? Try those catalogs:</p>
+			<p>You do not know what you are searching for and want to explore new good content? Try those smallweb catalogs:</p>
 
-			<ul>
-				<li><a href='https://susam.net/wander/'>Wander Consoles</a>: wander through the internet based on personal suggestions</li>
-				<li><a href='https://ooh.directory/'>OOH Directory</a>: catalog of 2400 blogs</li>
-				<li><a href='https://atlasflux.saynete.net/'>Atlasflux</a>: Atlas des flux - Annuaire RSS</li>
-				<li><a href='https://indieblog.page/'>Indieblog</a>: Discover random indie blogs</li>
-				<li><a href='https://kagi.com/smallweb/'>Kagi Smallweb</a>: Random smallweb blog posts</li>
-				<li><a href='https://bubbles.town/'>Bubbles</a>: Discover popular indieweb blog posts</li>
-				<li><a href='https://comiccaster.xyz'>ComicCaster</a>: Feed generator and catalog for many English comics</li>
-			</ul>
+			<div class='subscriberList'>
+				{{#each catalogs}}
+					<a href='{{url}}' target='_blank' rel='noopener' title='{{description}}'>
+						<div class='catalog block'>
+							<img src='{{../settings.base-path}}/icons/{{favicon}}'/>
+							<div class='subscriberTitle'>{{name}}</div>
+						</div>
+					</a>
+				{{/each}}
+			</div>
 		`), {
 			subscribers: SubscriberList.getAll(),
+			catalogs: SubscriberOverview.catalogs,
 			settings: window.RssFinder.settings
 		});
 	}

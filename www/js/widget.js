@@ -28,12 +28,12 @@ h1 img.favicon {
         vertical-align: baseline;
 }
 
-.subscriber {
+.subscriber, .catalog {
         width: 80px;
         height: 110px;
 }
 
-.subscriber:hover {
+.subscriber:hover, .catalog:hover {
         background: #ddd;
 }
 
@@ -54,7 +54,7 @@ h1 img.favicon {
         cursor: pointer;
 }
 
-.subscriber img {
+.subscriber img, .catalog img {
         width: 80px;
         height: 80px;
         object-fit: cover;
