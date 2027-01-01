@@ -29,8 +29,11 @@ h1 img.favicon {
 }
 
 .subscriber, .catalog {
-        width: 80px;
-        height: 110px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 160px;
+        height: 40px;
 }
 
 .subscriber:hover, .catalog:hover {
@@ -55,9 +58,15 @@ h1 img.favicon {
 }
 
 .subscriber img, .catalog img {
-        width: 80px;
-        height: 80px;
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
         object-fit: cover;
+}
+
+.subscriber .subscriberTitle, .catalog .subscriberTitle {
+        text-align: left;
+        padding: 0;
 }
 
 .subscriberTitle {
