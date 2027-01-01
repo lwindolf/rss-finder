@@ -102,15 +102,53 @@ export class SubscriberImpl extends Subscriber {
                 });
         }
 
-        #loadRandom(el) {
-                let list = Object.keys(SubscriberImpl.#index);
-                const offset = Math.floor(Math.random() * (list.length - 100));
-                list = list.slice(offset, offset + 100);
+        // Read search form presets
+        #getFilters(form) {
+                return {
+                        query: form.querySelector('#search').value.toLowerCase(),
+                        longtext: form.querySelector('#longtext').checked,
+                        audio: form.querySelector('#audio').checked,
+                        video: form.querySelector('#video').checked,
+                        indieweb: form.querySelector('#indieweb').checked,
+                        fediverse: form.querySelector('#fediverse').checked,
+                        wordpress: form.querySelector('#wordpress').checked,
+                        blogroll: false // form.querySelector('#blogroll').checked
+                };
+        }
 
-                el.innerHTML = '<h2>100 Random Feeds</h2>' +
-                        r.renderToString(SubscriberImpl.#template, {
-                                results: this.#mapDomainList(list)
+        // Return list of domains in the index matching the given filters
+        #filterIndex({ query, longtext, audio, video, indieweb, fediverse, wordpress, blogroll }) {
+                return Object.keys(SubscriberImpl.#index).filter(url => {
+                        const value = SubscriberImpl.#index[url];
+                        // FIXME: get bits from meta.json
+                        if ((indieweb  && !(value.M & 2)) ||
+                            (fediverse && !(value.M & 1)) ||
+                            (wordpress && !(value.M & 16)) ||
+                            (blogroll  && !(value.M & 64)))
+                            return false;
+
+                        return value.f.some(feed => {
+                                return (url.toLowerCase().includes(query) ||
+                                        feed.u.toLowerCase().includes(query) ||
+                                        feed.n && feed.n.toLowerCase().includes(query))
+                                        && (!longtext || feed.t)
+                                        && (!audio || feed.m & 1)
+                                        && (!video || feed.m & 2);
                         });
+                });
+        }
+
+        #loadRandom(form) {
+                const list = this.#filterIndex({ ...this.#getFilters(form), query: '' });
+                const offset = Math.floor(Math.random() * Math.max(0, list.length - 100));
+
+                this.#results.innerHTML = '<h2>100 Random Feeds</h2>' +
+                        r.renderToString(SubscriberImpl.#template, {
+                                results: this.#mapDomainList(list.slice(offset, offset + 100))
+                        });
+
+                if(list.length === 0)
+                        this.#results.innerHTML += '<p>No feeds match the selected options.</p>';
         }
 
         async #render(el) {
@@ -136,7 +174,7 @@ export class SubscriberImpl extends Subscriber {
                                 <input type="checkbox" id="longtext" /> <label for="longtext" title="Search only feeds with long text content">Long Text</label>
                                 <input type="checkbox" id="audio" /> <label for="audio" title="Search only feeds with embedded audio">Podcast</label>
                                 <input type="checkbox" id="video" /> <label for="video" title="Search only feeds with embedded videos">Video</label>
-                                <input type="checkbox" id="indieweb" /> <label for="indieweb" title="Search only Indieweb feeds">Indieweb</label>
+                                <input type="checkbox" id="indieweb" checked /> <label for="indieweb" title="Search only Indieweb feeds">Indieweb</label>
                                 <input type="checkbox" id="fediverse" /> <label for="fediverse" title="Search only Fediverse authors">Fediverse</label>
                                 <input type="checkbox" id="wordpress" /> <label for="wordpress" title="Search only Wordpress blogs">Wordpress</label>
                                 <!--<input type="checkbox" id="blogroll" /> <label for="blogroll" title="Search only feeds with a blogroll">Blogroll</label>-->
@@ -151,7 +189,7 @@ export class SubscriberImpl extends Subscriber {
                 el.addEventListener('input', this.#performSearch.bind(this));
 
                 this.#results = el.querySelector('#results');
-                this.#loadRandom(this.#results);
+                this.#loadRandom(el.querySelector('#search-form'));
                 this.#results.addEventListener('click', (ev) => {
                         const result = ev.target.closest('.result');
                         if (result) {
@@ -163,35 +201,12 @@ export class SubscriberImpl extends Subscriber {
 
         #performSearch(event) {
                 const form = event.target.closest('form');
-                const query = form.querySelector('#search').value.toLowerCase();
-                const longtext = form.querySelector('#longtext').checked;
-                const audio = form.querySelector('#audio').checked;
-                const video = form.querySelector('#video').checked;
-                const indieweb = form.querySelector('#indieweb').checked;
-                const fediverse = form.querySelector('#fediverse').checked;
-                const wordpress = form.querySelector('#wordpress').checked;
-                const blogroll = false; // form.querySelector('#blogroll').checked;
+                const filters = this.#getFilters(form);
+                const query = filters.query;
 
                 console.log(`Searching for ${query}`);
 
-                const list = Object.keys(SubscriberImpl.#index).filter(url => {
-                        const value = SubscriberImpl.#index[url];
-                        // FIXME: get bits from meta.json
-                        if ((indieweb  && !(value.M & 2)) ||
-                            (fediverse && !(value.M & 1)) ||
-                            (wordpress && !(value.M & 16)) ||
-                            (blogroll  && !(value.M & 64)))
-                            return false;
-
-                        return value.f.some(feed => {
-                                return (url.toLowerCase().includes(query) ||
-                                        feed.u.toLowerCase().includes(query) ||
-                                        feed.n && feed.n.toLowerCase().includes(query))
-                                        && (!longtext || feed.t)
-                                        && (!audio || feed.m & 1)
-                                        && (!video || feed.m & 2);
-                        });
-                });
+                const list = this.#filterIndex(filters);
 
                 this.#results.innerHTML = `<h2>Search Results (${list.length})</h2>` +
                         r.renderToString(SubscriberImpl.#template, {
